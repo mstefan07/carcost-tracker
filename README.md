@@ -1,43 +1,38 @@
 # CarCost Tracker
 
-Mobile-first Web-App zur Verwaltung von Fahrzeugprofilen, Auto-Ausgaben, TÜV/HU- und Service-Terminen, Dokument-Metadaten und Kostenanalysen.
+Premium Web-App für eigene Fahrzeuge, Ausgaben, TÜV/HU-Status, Dokumente und Kostenanalysen.
 
-## Stack
+## Aktueller Stand
 
-- Next.js App Router
-- React + TypeScript
-- Tailwind CSS
-- shadcn/ui-inspirierte Komponenten
-- Motion aus `motion/react`
-- Zustand mit LocalStorage-Persistenz
-- React Hook Form + Zod
-- Recharts
-- Vitest
-- ESLint + Prettier
+- Keine Demo-Daten beim Start
+- Supabase Auth vorbereitet: E-Mail/Passwort mit Verifizierung
+- App ist ohne gültige `NEXT_PUBLIC_SUPABASE_*`-Variablen nicht nutzbar
+- Geschützter App-Bereich nach Login
+- „Meine Garage“ als Hauptbereich
+- Fahrzeuge frei eintragbar, keine festen Auto-Vorgaben
+- Automatische TÜV/HU-Berechnung für Deutschland: letzter HU-Termin + 24 Monate
+- Higgsfield-kompatibler Fahrzeugbild-Service mit Prompt, Output-Pfad und Fallback
+- CSV-Export für Ausgaben und JSON-Backup
+- LocalStorage-Persistenz als Zwischenstand bis zur Supabase-Datenpersistenz
 
-## MVP
-
-- Fahrzeuge anlegen, bearbeiten und löschen
-- Fahrzeugdetailseite mit Kosten, Terminen und Dokumenten
-- Ausgaben anlegen, bearbeiten, löschen und als CSV exportieren
-- Kategorien: Tanken, Versicherung, Steuer, TÜV/HU, Reparatur, Service, Reifen, Pflege, Parken, Finanzierung, Sonstiges
-- Termine/Reminder für TÜV/HU, Service, Ölwechsel, Reifenwechsel, Versicherung und Steuer
-- Reminderstatus: offen, bald fällig, überfällig, erledigt
-- Dashboard und Analysen mit Monatskosten, Jahreskosten, Kosten pro Fahrzeug, Kategorie und Kilometer
-- Dokumentenverwaltung mit vorbereiteter Upload-Struktur
-- JSON-Backup und Import
-- Demo-Daten für einen Audi A5 Sportback 2021 2.0 TDI mit 163 PS
-
-## Entwicklung
+## Setup
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Die App läuft anschließend standardmäßig unter `http://localhost:3000`.
+`.env.local`:
 
-## Validierung
+```env
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
+
+Keine echten Keys committen.
+
+## Qualität
 
 ```bash
 npm run lint
@@ -45,7 +40,13 @@ npm run test
 npm run build
 ```
 
-## Datenspeicherung
+## Wichtige Dateien
 
-Das MVP speichert alle Daten lokal im Browser per LocalStorage. Dateien selbst werden nicht hochgeladen; die Dokumentenverwaltung speichert nur Metadaten wie Dateiname, Typ, Größe und Fahrzeugzuordnung.
+- `src/lib/supabase.ts`: Env-Prüfung und Supabase Browser Client
+- `src/components/auth`: Login, Registrierung, Verifizierungshinweis, Auth Gate
+- `src/lib/inspection.ts`: TÜV/HU-Berechnung und Status
+- `src/lib/vehicle-image-service.ts`: Higgsfield-Prompts, Fallback und Output-Pfade
+- `docs/SUPABASE_SCHEMA.md`: geplantes user-bezogenes Datenbankschema
+- `docs/HIGGSFIELD_IMAGE_SKILL.md`: Bildworkflow und Prompt-Struktur
+- `docs/DESIGN_SYSTEM.md`: Premium UI-Richtung
 

@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import {
-  getCostPerKilometer,
-  getMonthlyCosts,
-  getReminderStatus,
-  getYearlyCosts
-} from "@/lib/calculations";
-import type { Expense, Reminder, Vehicle } from "@/types";
+import { getCostPerKilometer, getMonthlyCosts, getYearlyCosts } from "@/lib/calculations";
+import { calculateNextInspectionDate, getInspectionStatus } from "@/lib/inspection";
+import type { Expense, Vehicle } from "@/types";
 
 const vehicle: Vehicle = {
   id: "vehicle-1",
   make: "Audi",
   model: "A5 Sportback",
+  generation: "F5",
+  bodyStyle: "Sportback",
   year: 2021,
-  engine: "2.0 TDI",
+  color: "Daytonagrau",
   horsepower: 163,
   fuelType: "Diesel",
+  licensePlate: "M CT 2026",
   initialOdometerKm: 40_000,
   currentOdometerKm: 42_000,
+  lastInspectionDate: "2025-06-10",
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z"
 };
@@ -60,19 +60,6 @@ const expenses: Expense[] = [
   }
 ];
 
-function reminder(overrides: Partial<Reminder>): Reminder {
-  return {
-    id: "reminder-1",
-    vehicleId: vehicle.id,
-    type: "service",
-    title: "Service",
-    dueDate: "2026-07-01",
-    createdAt: "2026-06-01T00:00:00.000Z",
-    updatedAt: "2026-06-01T00:00:00.000Z",
-    ...overrides
-  };
-}
-
 describe("cost calculations", () => {
   it("calculates monthly costs", () => {
     expect(getMonthlyCosts(expenses, 2026, 6)).toBe(400);
@@ -87,23 +74,27 @@ describe("cost calculations", () => {
   });
 });
 
-describe("reminder status", () => {
-  const today = new Date("2026-06-10T12:00:00.000Z");
-
-  it("marks completed reminders as done", () => {
-    expect(getReminderStatus(reminder({ completedAt: "2026-06-08" }), today)).toBe("done");
+describe("German TÜV/HU calculation", () => {
+  it("calculates the next inspection date after 24 months", () => {
+    expect(calculateNextInspectionDate("2025-06-10")).toBe("2027-06-10");
   });
 
-  it("marks future reminders outside the due-soon window as open", () => {
-    expect(getReminderStatus(reminder({ dueDate: "2026-08-01" }), today)).toBe("open");
+  it("marks inspection as valid when it is more than 60 days away", () => {
+    expect(getInspectionStatus("2025-06-10", new Date("2027-03-01T12:00:00.000Z"))).toBe(
+      "valid"
+    );
   });
 
-  it("marks reminders due within 30 days as due soon", () => {
-    expect(getReminderStatus(reminder({ dueDate: "2026-06-24" }), today)).toBe("dueSoon");
+  it("marks inspection as due soon within 60 days", () => {
+    expect(getInspectionStatus("2025-06-10", new Date("2027-05-01T12:00:00.000Z"))).toBe(
+      "dueSoon"
+    );
   });
 
-  it("marks past reminders as overdue", () => {
-    expect(getReminderStatus(reminder({ dueDate: "2026-06-01" }), today)).toBe("overdue");
+  it("marks inspection as overdue after the next inspection date", () => {
+    expect(getInspectionStatus("2025-06-10", new Date("2027-06-11T12:00:00.000Z"))).toBe(
+      "overdue"
+    );
   });
 });
 

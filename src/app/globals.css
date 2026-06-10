@@ -35,8 +35,8 @@
 
 :root {
   color-scheme: light;
-  --background: #f5f7f6;
-  --foreground: #17211f;
+  --background: #f4f7f6;
+  --foreground: #121716;
   --card: #ffffff;
   --card-foreground: #17211f;
   --popover: #ffffff;
@@ -64,19 +64,19 @@
 
 .dark {
   color-scheme: dark;
-  --background: #101413;
-  --foreground: #eef5f2;
-  --card: #171d1b;
+  --background: #070b0a;
+  --foreground: #eef7f4;
+  --card: #101614;
   --card-foreground: #eef5f2;
-  --popover: #171d1b;
+  --popover: #101614;
   --popover-foreground: #eef5f2;
   --primary: #2dd4bf;
   --primary-foreground: #052e2b;
-  --secondary: #222c29;
+  --secondary: #1c2522;
   --secondary-foreground: #d8e5e0;
-  --muted: #1d2523;
-  --muted-foreground: #9aa8a4;
-  --accent: #123d39;
+  --muted: #151d1a;
+  --muted-foreground: #9aacA7;
+  --accent: #0f3632;
   --accent-foreground: #99f6e4;
   --destructive: #fb923c;
   --destructive-foreground: #2b1305;
@@ -101,7 +101,8 @@ html {
 body {
   min-height: 100%;
   background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 35%, transparent), transparent 34rem),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 42%, transparent), transparent 34rem),
+    radial-gradient(circle at bottom right, color-mix(in srgb, var(--primary) 16%, transparent), transparent 28rem),
     var(--background);
   color: var(--foreground);
   font-family:
@@ -124,4 +125,3 @@ textarea {
   scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
   scrollbar-width: thin;
 }
-

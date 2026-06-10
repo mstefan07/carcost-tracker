@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { downloadTextFile } from "@/lib/download";
 import { createExpensesCsv, createJsonBackup, parseJsonBackup } from "@/lib/export";
 import { useCarStore } from "@/store/use-car-store";
+import { useAuth } from "@/components/auth/auth-provider";
 
 export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -17,8 +18,9 @@ export default function SettingsPage() {
     reminders,
     documents,
     replaceData,
-    resetDemoData
+    resetLocalData
   } = useCarStore();
+  const { signOut } = useAuth();
   const data = { vehicles, expenses, reminders, documents };
 
   function exportCsv() {
@@ -56,7 +58,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-normal">Backup</h1>
         <p className="text-sm text-muted-foreground">
-          Lokale Daten exportieren, wiederherstellen oder auf Demo-Daten zurücksetzen.
+          Lokale Daten exportieren, wiederherstellen oder gezielt zurücksetzen.
         </p>
       </div>
 
@@ -115,27 +117,31 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Lokale Speicherung</CardTitle>
-          <CardDescription>Der MVP nutzt LocalStorage im Browser.</CardDescription>
+          <CardDescription>Die UI ist auth-geschützt; Persistenz läuft lokal bis Supabase-Datenzugriff angeschlossen ist.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Fahrzeugprofile, Ausgaben, Termine und Dokument-Metadaten bleiben auf diesem Gerät.
-            Für produktive Synchronisierung ist später eine Backend- oder IndexedDB-Schicht geplant.
+            Fahrzeugprofile, Ausgaben, Termine und Dokument-Metadaten bleiben aktuell auf diesem Gerät.
+            Das Supabase-Schema für user-bezogene Daten liegt in der Dokumentation bereit.
           </p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              if (window.confirm("Demo-Daten wiederherstellen und lokale Änderungen überschreiben?")) {
-                resetDemoData();
-              }
-            }}
-          >
-            <RotateCcw className="h-4 w-4" />
-            Demo-Daten wiederherstellen
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (window.confirm("Alle lokalen Daten löschen?")) {
+                  resetLocalData();
+                }
+              }}
+            >
+              <RotateCcw className="h-4 w-4" />
+              Lokale Daten löschen
+            </Button>
+            <Button variant="secondary" onClick={() => void signOut()}>
+              Logout
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </motion.div>
   );
 }
-

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormError } from "@/components/forms/form-error";
 import { vehicleSchema, type VehicleFormValues } from "@/schemas/vehicle";
@@ -24,15 +25,19 @@ import type { Vehicle } from "@/types";
 const defaultValues: VehicleFormValues = {
   make: "",
   model: "",
+  generation: "",
+  bodyStyle: "",
   year: new Date().getFullYear(),
-  engine: "",
+  color: "",
   horsepower: 100,
   fuelType: "Benzin",
   licensePlate: "",
-  vin: "",
-  initialOdometerKm: 0,
   currentOdometerKm: 0,
+  lastInspectionDate: "",
   purchaseDate: "",
+  purchasePrice: undefined,
+  vin: "",
+  insuranceProvider: "",
   notes: ""
 };
 
@@ -41,20 +46,23 @@ function toFormValues(vehicle?: Vehicle): VehicleFormValues {
     ? {
         make: vehicle.make,
         model: vehicle.model,
+        generation: vehicle.generation ?? "",
+        bodyStyle: vehicle.bodyStyle ?? "",
         year: vehicle.year,
-        engine: vehicle.engine,
+        color: vehicle.color,
         horsepower: vehicle.horsepower,
         fuelType: vehicle.fuelType,
-        licensePlate: vehicle.licensePlate ?? "",
-        vin: vehicle.vin ?? "",
-        initialOdometerKm: vehicle.initialOdometerKm,
+        licensePlate: vehicle.licensePlate,
         currentOdometerKm: vehicle.currentOdometerKm,
+        lastInspectionDate: vehicle.lastInspectionDate,
         purchaseDate: vehicle.purchaseDate ?? "",
+        purchasePrice: vehicle.purchasePrice,
+        vin: vehicle.vin ?? "",
+        insuranceProvider: vehicle.insuranceProvider ?? "",
         notes: vehicle.notes ?? ""
       }
     : defaultValues;
 }
-
 export function VehicleFormDialog({
   vehicle,
   trigger
@@ -82,10 +90,15 @@ export function VehicleFormDialog({
   }, [open, reset, vehicle]);
 
   function onSubmit(values: VehicleFormValues) {
+    const payload = {
+      ...values,
+      initialOdometerKm: vehicle?.initialOdometerKm ?? values.currentOdometerKm
+    };
+
     if (vehicle) {
-      updateVehicle(vehicle.id, values);
+      updateVehicle(vehicle.id, payload);
     } else {
-      addVehicle(values);
+      addVehicle(payload);
     }
 
     setOpen(false);
@@ -97,28 +110,42 @@ export function VehicleFormDialog({
         {trigger ?? (
           <Button>
             <Plus className="h-4 w-4" />
-            Fahrzeug
+            Fahrzeug hinzufügen
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{vehicle ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen"}</DialogTitle>
-          <DialogDescription>Stammdaten und Kilometerstand erfassen.</DialogDescription>
+          <DialogTitle>{vehicle ? "Fahrzeug bearbeiten" : "Fahrzeug hinzufügen"}</DialogTitle>
+          <DialogDescription>
+            Deine Fahrzeugdaten erzeugen automatisch HU-Status und Higgsfield-Bildprompt.
+          </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="make">Marke</Label>
-              <Input id="make" {...register("make")} />
+              <Input id="make" placeholder="z. B. Audi" {...register("make")} />
               <FormError message={errors.make?.message} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="model">Modell</Label>
-              <Input id="model" {...register("model")} />
+              <Input id="model" placeholder="z. B. A5 Sportback" {...register("model")} />
               <FormError message={errors.model?.message} />
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="generation">Baureihe/Generation</Label>
+              <Input id="generation" placeholder="optional" {...register("generation")} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="bodyStyle">Karosserieform</Label>
+              <Input id="bodyStyle" placeholder="Sportback, SUV, Kombi..." {...register("bodyStyle")} />
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="year">Baujahr</Label>
@@ -126,7 +153,27 @@ export function VehicleFormDialog({
               <FormError message={errors.year?.message} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="horsepower">PS</Label>
+              <Label htmlFor="color">Farbe</Label>
+              <Input id="color" placeholder="z. B. Daytonagrau" {...register("color")} />
+              <FormError message={errors.color?.message} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="fuelType">Kraftstoffart</Label>
+              <Select id="fuelType" {...register("fuelType")}>
+                <option>Benzin</option>
+                <option>Diesel</option>
+                <option>Hybrid</option>
+                <option>Plug-in-Hybrid</option>
+                <option>Elektro</option>
+                <option>LPG/CNG</option>
+              </Select>
+              <FormError message={errors.fuelType?.message} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="horsepower">Leistung in PS</Label>
               <Input
                 id="horsepower"
                 type="number"
@@ -135,30 +182,10 @@ export function VehicleFormDialog({
               <FormError message={errors.horsepower?.message} />
             </div>
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="engine">Motor</Label>
-              <Input id="engine" {...register("engine")} />
-              <FormError message={errors.engine?.message} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="fuelType">Kraftstoff</Label>
-              <Input id="fuelType" {...register("fuelType")} />
-              <FormError message={errors.fuelType?.message} />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="initialOdometerKm">Start-km</Label>
-              <Input
-                id="initialOdometerKm"
-                type="number"
-                {...register("initialOdometerKm", { valueAsNumber: true })}
-              />
-              <FormError message={errors.initialOdometerKm?.message} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="currentOdometerKm">Aktuelle km</Label>
+              <Label htmlFor="currentOdometerKm">Kilometerstand</Label>
               <Input
                 id="currentOdometerKm"
                 type="number"
@@ -166,20 +193,47 @@ export function VehicleFormDialog({
               />
               <FormError message={errors.currentOdometerKm?.message} />
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="licensePlate">Kennzeichen</Label>
-              <Input id="licensePlate" {...register("licensePlate")} />
+              <Input id="licensePlate" placeholder="M CT 2026" {...register("licensePlate")} />
+              <FormError message={errors.licensePlate?.message} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="lastInspectionDate">Letzter TÜV/HU-Termin</Label>
+              <Input id="lastInspectionDate" type="date" {...register("lastInspectionDate")} />
+              <FormError message={errors.lastInspectionDate?.message} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="purchaseDate">Kaufdatum</Label>
               <Input id="purchaseDate" type="date" {...register("purchaseDate")} />
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="purchasePrice">Kaufpreis</Label>
+              <Input
+                id="purchasePrice"
+                type="number"
+                step="0.01"
+                min="0"
+                {...register("purchasePrice", {
+                  setValueAs: (value) => (value === "" ? undefined : Number(value))
+                })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="insuranceProvider">Versicherung</Label>
+              <Input id="insuranceProvider" placeholder="optional" {...register("insuranceProvider")} />
+            </div>
+          </div>
+
           <div className="space-y-2">
-            <Label htmlFor="vin">FIN</Label>
-            <Input id="vin" {...register("vin")} />
+            <Label htmlFor="vin">FIN/VIN</Label>
+            <Input id="vin" placeholder="optional" {...register("vin")} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="notes">Notizen</Label>

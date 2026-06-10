@@ -2,24 +2,24 @@
 
 ## Ziel
 
-CarCost Tracker als stabiles MVP für Fahrzeugkosten, Termine, Dokumente und Analysen bauen. Der Fokus liegt auf lokaler Nutzbarkeit, sauberem Datenmodell und guter mobiler Bedienung.
+CarCost Tracker von einer Demo-App zu einer geschützten, nutzerbezogenen Garage-App umbauen.
 
-## Umsetzung
+## Umgesetzt
 
-1. Next.js App Router, TypeScript, Tailwind CSS und Tooling initialisieren.
-2. Gemeinsames Datenmodell für Fahrzeuge, Ausgaben, Reminder und Dokumente definieren.
-3. Zod-Schemas und Zustand-Store mit LocalStorage-Persistenz ergänzen.
-4. Mobile-first UI mit Desktop-Sidebar, Mobile-Bottom-Navigation und Floating Action Button bauen.
-5. CRUD-Flows für Fahrzeuge, Ausgaben, Reminder und Dokument-Metadaten umsetzen.
-6. Dashboard und Analysen mit Recharts auf reinen Berechnungsfunktionen aufbauen.
-7. CSV-Export, JSON-Backup und Backup-Import bereitstellen.
-8. Tests für Kostenlogik, Reminderstatus und Exportfunktionen schreiben.
-9. Lint, Tests und Build ausführen, Fehler beheben, committen und pushen.
+1. Demo-Daten entfernt und Store auf leere Anfangsdaten umgestellt.
+2. Supabase Auth für E-Mail/Passwort mit Verifizierungs-Mail vorbereitet.
+3. App ohne gültige Supabase-Env-Variablen gesperrt.
+4. „Meine Garage“ als Hauptbereich aufgebaut.
+5. Fahrzeugformular um Marke, Modell, Generation, Baujahr, Farbe, Kraftstoffart, PS, Kilometerstand, Kennzeichen, letzten TÜV/HU, Kaufdaten, FIN, Versicherung und Notizen erweitert.
+6. Deutsche TÜV/HU-Regel als reine Logik ergänzt: letzter HU-Termin + 24 Monate.
+7. Higgsfield-kompatiblen `vehicleImageService` mit Prompt-, Hero- und Fallback-Funktionen ergänzt.
+8. Premium-Dark-Design mit sportlich-luxuriösen Fahrzeugkarten und Empty States umgesetzt.
+9. Tests für HU, Supabase Env, Empty State und Bildservice ergänzt.
 
-## Entscheidungen
+## Noch offen für spätere Iteration
 
-- LocalStorage reicht für das MVP und hält den Scope stabil.
-- Dokumente speichern bewusst nur Metadaten; echter Upload bleibt Roadmap.
-- Interne Kategorien verwenden stabile Keys, die UI zeigt deutsche Labels.
-- Berechnungen liegen in `src/lib`, damit sie unabhängig von React testbar sind.
+- Supabase CRUD direkt an `vehicles`, `expenses`, `reminders`, `documents` anbinden.
+- Higgsfield API/Tool-Aufruf real verbinden, sobald ein callable Tool verfügbar ist.
+- Generierte Fahrzeugbilder unter `public/generated/vehicles` oder externem Storage speichern.
+- Optional Google Login ergänzen, falls gewünscht.
 

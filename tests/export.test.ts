@@ -6,14 +6,18 @@ const data: CarCostData = {
   vehicles: [
     {
       id: "vehicle-1",
-      make: "Audi",
-      model: "A5 Sportback",
-      year: 2021,
-      engine: "2.0 TDI",
-      horsepower: 163,
+      make: "BMW",
+      model: "3er Touring",
+      generation: "G21",
+      bodyStyle: "Touring",
+      year: 2024,
+      color: "Brooklyn Grau",
+      horsepower: 190,
       fuelType: "Diesel",
+      licensePlate: "M CT 2026",
       initialOdometerKm: 40_000,
       currentOdometerKm: 42_000,
+      lastInspectionDate: "2025-06-10",
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z"
     }
@@ -58,7 +62,7 @@ describe("CSV export", () => {
     const csv = createExpensesCsv(data.expenses, data.vehicles);
 
     expect(csv).toContain("Fahrzeug,Datum,Kategorie");
-    expect(csv).toContain("Audi A5 Sportback");
+    expect(csv).toContain("BMW 3er Touring");
     expect(csv).toContain("Tanken");
     expect(csv).toContain('"Diesel, voll"');
   });
@@ -83,4 +87,3 @@ describe("JSON backup", () => {
     );
   });
 });
-

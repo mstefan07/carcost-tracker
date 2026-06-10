@@ -12,16 +12,19 @@ import {
   Plus,
   ReceiptText,
   Settings,
+  LogOut,
   SunMedium
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { AuthScreen, SupabaseSetupScreen } from "@/components/auth/auth-screen";
+import { useAuth } from "@/components/auth/auth-provider";
 import { ExpenseFormDialog } from "@/components/forms/expense-form-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Dashboard", short: "Home", icon: Gauge },
-  { href: "/vehicles", label: "Fahrzeuge", short: "Autos", icon: Car },
+  { href: "/vehicles", label: "Meine Garage", short: "Garage", icon: Car },
   { href: "/expenses", label: "Ausgaben", short: "Kosten", icon: ReceiptText },
   { href: "/reminders", label: "Termine", short: "Termine", icon: CalendarClock },
   { href: "/documents", label: "Dokumente", short: "Docs", icon: FileText },
@@ -50,7 +53,7 @@ function ThemeToggle() {
     }
 
     const stored = localStorage.getItem("carcost-theme");
-    return stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return stored ? stored === "dark" : true;
   });
 
   function toggleTheme() {
@@ -72,10 +75,30 @@ function ThemeToggle() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const pageTitle = usePageTitle(pathname);
+  const { configured, missingEnv, user, loading, signOut } = useAuth();
+
+  if (!configured) {
+    return <SupabaseSetupScreen missingEnv={missingEnv} />;
+  }
+
+  if (loading) {
+    return (
+      <main className="grid min-h-svh place-items-center bg-background">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-pulse rounded-lg bg-primary" />
+          <p className="text-sm text-muted-foreground">Session wird geprüft...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen />;
+  }
 
   return (
     <div className="min-h-svh">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r bg-card/90 backdrop-blur-xl lg:flex lg:flex-col">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r bg-card/88 backdrop-blur-xl lg:flex lg:flex-col">
         <div className="flex h-20 items-center gap-3 px-6">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Car className="h-5 w-5" />
@@ -108,6 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="border-t p-4">
+          <p className="mb-3 truncate text-xs text-muted-foreground">{user.email}</p>
           <ExpenseFormDialog
             trigger={
               <Button className="w-full">
@@ -116,13 +140,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Button>
             }
           />
+          <Button variant="ghost" className="mt-2 w-full justify-start" onClick={() => void signOut()}>
+            <LogOut className="h-4 w-4" />
+            Logout
+          </Button>
         </div>
       </aside>
 
       <div className="lg:pl-72">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6 lg:h-20">
           <div>
-            <p className="text-xs font-medium uppercase text-muted-foreground">CarCost Tracker</p>
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              CarCost Tracker
+            </p>
             <h2 className="text-xl font-semibold tracking-normal">{pageTitle}</h2>
           </div>
           <ThemeToggle />

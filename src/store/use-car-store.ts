@@ -2,17 +2,20 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type {
-  CarCostData,
-  Expense,
-  Reminder,
-  Vehicle,
-  VehicleDocument
-} from "@/types";
-import { demoData } from "@/lib/demo-data";
+import type { CarCostData, Expense, Reminder, Vehicle, VehicleDocument } from "@/types";
 import { createId, toDateInputValue } from "@/lib/utils";
+import { generateVehicleImagePrompt, getVehicleImage } from "@/lib/vehicle-image-service";
 
-type VehicleInput = Omit<Vehicle, "id" | "createdAt" | "updatedAt">;
+type VehicleInput = Omit<
+  Vehicle,
+  | "id"
+  | "createdAt"
+  | "updatedAt"
+  | "initialOdometerKm"
+  | "imagePrompt"
+  | "imageStatus"
+  | "imageNote"
+> & { initialOdometerKm?: number };
 type ExpenseInput = Omit<Expense, "id" | "createdAt" | "updatedAt">;
 type ReminderInput = Omit<Reminder, "id" | "createdAt" | "updatedAt">;
 type DocumentInput = Omit<VehicleDocument, "id" | "uploadedAt">;
@@ -33,32 +36,64 @@ interface CarStore extends CarCostData {
   updateDocument: (id: string, document: DocumentInput) => void;
   deleteDocument: (id: string) => void;
   replaceData: (data: CarCostData) => void;
-  resetDemoData: () => void;
+  resetLocalData: () => void;
 }
+
+const emptyData: CarCostData = {
+  vehicles: [],
+  expenses: [],
+  reminders: [],
+  documents: []
+};
 
 export const useCarStore = create<CarStore>()(
   persist(
     (set) => ({
-      ...demoData,
+      ...emptyData,
       addVehicle: (vehicle) =>
         set((state) => {
           const now = new Date().toISOString();
+          const prompt = generateVehicleImagePrompt(vehicle);
+          const image = getVehicleImage({ ...vehicle, imagePrompt: prompt });
 
           return {
             vehicles: [
               ...state.vehicles,
-              { ...vehicle, id: createId("vehicle"), createdAt: now, updatedAt: now }
+              {
+                ...vehicle,
+                initialOdometerKm: vehicle.initialOdometerKm ?? vehicle.currentOdometerKm,
+                id: createId("vehicle"),
+                imagePrompt: prompt,
+                imageStatus: image.status,
+                imageNote: image.note,
+                createdAt: now,
+                updatedAt: now
+              }
             ]
           };
         }),
       updateVehicle: (id, vehicle) =>
-        set((state) => ({
-          vehicles: state.vehicles.map((item) =>
-            item.id === id
-              ? { ...item, ...vehicle, id, updatedAt: new Date().toISOString() }
-              : item
-          )
-        })),
+        set((state) => {
+          const prompt = generateVehicleImagePrompt(vehicle);
+          const image = getVehicleImage({ ...vehicle, imagePrompt: prompt });
+
+          return {
+            vehicles: state.vehicles.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    ...vehicle,
+                    id,
+                    initialOdometerKm: item.initialOdometerKm ?? vehicle.currentOdometerKm,
+                    imagePrompt: prompt,
+                    imageStatus: image.status,
+                    imageNote: image.note,
+                    updatedAt: new Date().toISOString()
+                  }
+                : item
+            )
+          };
+        }),
       deleteVehicle: (id) =>
         set((state) => ({
           vehicles: state.vehicles.filter((vehicle) => vehicle.id !== id),
@@ -154,12 +189,12 @@ export const useCarStore = create<CarStore>()(
       deleteDocument: (id) =>
         set((state) => ({
           documents: state.documents.filter((document) => document.id !== id)
-      })),
+        })),
       replaceData: (data) => set(data),
-      resetDemoData: () => set(demoData)
+      resetLocalData: () => set(emptyData)
     }),
     {
-      name: "carcost-tracker",
+      name: "carcost-tracker-v2",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         vehicles: state.vehicles,

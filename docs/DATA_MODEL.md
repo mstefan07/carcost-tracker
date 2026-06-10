@@ -2,21 +2,30 @@
 
 ## Vehicle
 
-Fahrzeugprofil mit Stammdaten und Kilometerbasis.
+Eigene Fahrzeugprofile ohne Demo-Daten.
 
 - `id`
-- `make`, `model`, `year`
-- `engine`, `horsepower`, `fuelType`
-- `licensePlate`, `vin`, `color`
-- `initialOdometerKm`, `currentOdometerKm`
-- `purchaseDate`, `notes`
+- `userId`
+- `make`, `model`, `generation`
+- `bodyStyle`
+- `year`
+- `color`
+- `fuelType`
+- `horsepower`
+- `currentOdometerKm`, `initialOdometerKm`
+- `licensePlate`
+- `lastInspectionDate`
+- `purchaseDate`, `purchasePrice`
+- `vin`
+- `insuranceProvider`
+- `notes`
+- `imageUrl`, `imageStatus`, `imagePrompt`, `imageNote`
 - `createdAt`, `updatedAt`
 
 ## Expense
 
-Kostenbuchung, immer einem Fahrzeug zugeordnet.
-
 - `id`
+- `userId`
 - `vehicleId`
 - `category`
 - `amount`
@@ -26,13 +35,10 @@ Kostenbuchung, immer einem Fahrzeug zugeordnet.
 - `notes`
 - `createdAt`, `updatedAt`
 
-Kategorien: Tanken, Versicherung, Steuer, TÜV/HU, Reparatur, Service, Reifen, Pflege, Parken, Finanzierung, Sonstiges.
-
 ## Reminder
 
-Termin oder Wartungshinweis.
-
 - `id`
+- `userId`
 - `vehicleId`
 - `type`
 - `title`
@@ -42,20 +48,10 @@ Termin oder Wartungshinweis.
 - `notes`
 - `createdAt`, `updatedAt`
 
-Typen: TÜV/HU, Service, Ölwechsel, Reifenwechsel, Versicherung, Steuer.
-
-Status wird berechnet:
-
-- erledigt, wenn `completedAt` gesetzt ist
-- überfällig, wenn `dueDate` vor heute liegt
-- bald fällig, wenn `dueDate` innerhalb von 30 Tagen liegt
-- offen, wenn keiner der obigen Fälle zutrifft
-
 ## VehicleDocument
 
-Dokument-Metadaten für spätere Upload-Anbindung.
-
 - `id`
+- `userId`
 - `vehicleId`
 - `type`
 - `title`
@@ -66,14 +62,11 @@ Dokument-Metadaten für spätere Upload-Anbindung.
 - `expiresAt`
 - `notes`
 
-## BackupData
+## TÜV/HU Status
 
-JSON-Sicherung aller lokalen Daten.
-
-- `version`
-- `exportedAt`
-- `vehicles`
-- `expenses`
-- `reminders`
-- `documents`
+- nächster TÜV/HU = letzter TÜV/HU + 24 Monate
+- `overdue`, wenn der nächste Termin in der Vergangenheit liegt
+- `dueSoon`, wenn der nächste Termin innerhalb von 60 Tagen liegt
+- `valid`, wenn der nächste Termin mehr als 60 Tage entfernt ist
+- `unknown`, wenn kein letzter Termin gepflegt ist
 

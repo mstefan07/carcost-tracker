@@ -50,6 +50,15 @@ export const reminderTypeLabels: Record<ReminderType, string> = {
 
 export type ReminderStatus = "open" | "dueSoon" | "overdue" | "done";
 
+export type InspectionStatus = "valid" | "dueSoon" | "overdue" | "unknown";
+
+export const inspectionStatusLabels: Record<InspectionStatus, string> = {
+  valid: "Gültig",
+  dueSoon: "Bald fällig",
+  overdue: "Überfällig",
+  unknown: "Nicht gepflegt"
+};
+
 export const reminderStatusLabels: Record<ReminderStatus, string> = {
   open: "Offen",
   dueSoon: "Bald fällig",
@@ -79,25 +88,35 @@ export const documentTypeLabels: Record<DocumentType, string> = {
 
 export interface Vehicle {
   id: string;
+  userId?: string;
   make: string;
   model: string;
+  generation?: string;
+  bodyStyle?: string;
   year: number;
-  engine: string;
+  color: string;
   horsepower: number;
   fuelType: string;
-  licensePlate?: string;
-  vin?: string;
-  initialOdometerKm: number;
+  licensePlate: string;
   currentOdometerKm: number;
+  initialOdometerKm: number;
+  lastInspectionDate: string;
   purchaseDate?: string;
-  color?: string;
+  purchasePrice?: number;
+  vin?: string;
+  insuranceProvider?: string;
   notes?: string;
+  imageUrl?: string;
+  imageStatus?: "found" | "generated" | "fallback";
+  imagePrompt?: string;
+  imageNote?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface Expense {
   id: string;
+  userId?: string;
   vehicleId: string;
   category: ExpenseCategory;
   amount: number;
@@ -111,6 +130,7 @@ export interface Expense {
 
 export interface Reminder {
   id: string;
+  userId?: string;
   vehicleId: string;
   type: ReminderType;
   title: string;
@@ -124,6 +144,7 @@ export interface Reminder {
 
 export interface VehicleDocument {
   id: string;
+  userId?: string;
   vehicleId: string;
   type: DocumentType;
   title: string;
@@ -146,4 +167,3 @@ export interface BackupData extends CarCostData {
   version: 1;
   exportedAt: string;
 }
-
