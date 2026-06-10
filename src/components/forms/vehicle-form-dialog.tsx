@@ -71,6 +71,7 @@ export function VehicleFormDialog({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
   const addVehicle = useCarStore((state) => state.addVehicle);
   const updateVehicle = useCarStore((state) => state.updateVehicle);
   const {
@@ -89,23 +90,32 @@ export function VehicleFormDialog({
     }
   }, [open, reset, vehicle]);
 
-  function onSubmit(values: VehicleFormValues) {
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    setSubmitError(undefined);
+  }
+
+  async function onSubmit(values: VehicleFormValues) {
+    setSubmitError(undefined);
     const payload = {
       ...values,
       initialOdometerKm: vehicle?.initialOdometerKm ?? values.currentOdometerKm
     };
 
-    if (vehicle) {
-      updateVehicle(vehicle.id, payload);
-    } else {
-      addVehicle(payload);
+    const result = vehicle
+      ? await updateVehicle(vehicle.id, payload)
+      : await addVehicle(payload);
+
+    if (result.error) {
+      setSubmitError(result.error);
+      return;
     }
 
     setOpen(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
@@ -239,13 +249,14 @@ export function VehicleFormDialog({
             <Label htmlFor="notes">Notizen</Label>
             <Textarea id="notes" {...register("notes")} />
           </div>
+          <FormError message={submitError} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {vehicle ? <Edit className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              Speichern
+              {isSubmitting ? "Speichert..." : "Speichern"}
             </Button>
           </div>
         </form>

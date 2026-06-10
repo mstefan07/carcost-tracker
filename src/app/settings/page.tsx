@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormError } from "@/components/forms/form-error";
 import { downloadTextFile } from "@/lib/download";
 import { createExpensesCsv, createJsonBackup, parseJsonBackup } from "@/lib/export";
 import { useCarStore } from "@/store/use-car-store";
@@ -12,13 +13,14 @@ import { useAuth } from "@/components/auth/auth-provider";
 
 export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importError, setImportError] = useState<string>();
   const {
     vehicles,
     expenses,
     reminders,
     documents,
     replaceData,
-    resetLocalData
+    resetData
   } = useCarStore();
   const { signOut } = useAuth();
   const data = { vehicles, expenses, reminders, documents };
@@ -42,15 +44,35 @@ export default function SettingsPage() {
       return;
     }
 
-    const text = await file.text();
-    const backup = parseJsonBackup(text);
-    replaceData({
-      vehicles: backup.vehicles,
-      expenses: backup.expenses,
-      reminders: backup.reminders,
-      documents: backup.documents
-    });
-    event.target.value = "";
+    setImportError(undefined);
+
+    try {
+      const text = await file.text();
+      const backup = parseJsonBackup(text);
+
+      if (
+        !window.confirm(
+          "Backup importieren? Alle aktuell gespeicherten Daten werden dabei ersetzt."
+        )
+      ) {
+        return;
+      }
+
+      const result = await replaceData({
+        vehicles: backup.vehicles,
+        expenses: backup.expenses,
+        reminders: backup.reminders,
+        documents: backup.documents
+      });
+
+      if (result.error) {
+        setImportError(result.error);
+      }
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "Backup konnte nicht gelesen werden.");
+    } finally {
+      event.target.value = "";
+    }
   }
 
   return (
@@ -58,7 +80,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-normal">Backup</h1>
         <p className="text-sm text-muted-foreground">
-          Lokale Daten exportieren, wiederherstellen oder gezielt zurücksetzen.
+          Daten exportieren, aus einem Backup wiederherstellen oder gezielt zurücksetzen.
         </p>
       </div>
 
@@ -79,7 +101,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>JSON-Backup</CardTitle>
-            <CardDescription>Vollständige Sicherung aller lokalen Daten.</CardDescription>
+            <CardDescription>Vollständige Sicherung deiner Garage-Daten.</CardDescription>
           </CardHeader>
           <CardContent>
             <Button className="w-full" onClick={exportBackup}>
@@ -110,31 +132,39 @@ export default function SettingsPage() {
               <Upload className="h-4 w-4" />
               Backup importieren
             </Button>
+            <FormError message={importError} />
           </CardContent>
         </Card>
       </section>
 
       <Card>
         <CardHeader>
-          <CardTitle>Lokale Speicherung</CardTitle>
-          <CardDescription>Die UI ist auth-geschützt; Persistenz läuft lokal bis Supabase-Datenzugriff angeschlossen ist.</CardDescription>
+          <CardTitle>Datenspeicherung</CardTitle>
+          <CardDescription>
+            Fahrzeuge, Ausgaben, Termine und Dokument-Metadaten werden pro Nutzer in Supabase
+            gespeichert und lokal zwischengespeichert.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Fahrzeugprofile, Ausgaben, Termine und Dokument-Metadaten bleiben aktuell auf diesem Gerät.
-            Das Supabase-Schema für user-bezogene Daten liegt in der Dokumentation bereit.
+            Beim ersten Login werden vorhandene lokale Daten automatisch in dein Supabase-Konto
+            übernommen. Die lokale Kopie dient danach als Cache für schnellere Ladezeiten.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               onClick={() => {
-                if (window.confirm("Alle lokalen Daten löschen?")) {
-                  resetLocalData();
+                if (
+                  window.confirm(
+                    "Alle Daten löschen? Dies entfernt deine Daten in Supabase und auf diesem Gerät."
+                  )
+                ) {
+                  void resetData();
                 }
               }}
             >
               <RotateCcw className="h-4 w-4" />
-              Lokale Daten löschen
+              Alle Daten löschen
             </Button>
             <Button variant="secondary" onClick={() => void signOut()}>
               Logout

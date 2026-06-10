@@ -45,6 +45,7 @@ export function DocumentFormDialog({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
   const vehicles = useCarStore((state) => state.vehicles);
   const addDocument = useCarStore((state) => state.addDocument);
   const updateDocument = useCarStore((state) => state.updateDocument);
@@ -69,6 +70,11 @@ export function DocumentFormDialog({
     }
   }, [document, effectiveVehicleId, open, reset]);
 
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    setSubmitError(undefined);
+  }
+
   function onFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
 
@@ -82,18 +88,22 @@ export function DocumentFormDialog({
     setValue("title", file.name.replace(/\.[^.]+$/, ""), { shouldValidate: true });
   }
 
-  function onSubmit(values: DocumentFormValues) {
-    if (document) {
-      updateDocument(document.id, values);
-    } else {
-      addDocument(values);
+  async function onSubmit(values: DocumentFormValues) {
+    setSubmitError(undefined);
+    const result = document
+      ? await updateDocument(document.id, values)
+      : await addDocument(values);
+
+    if (result.error) {
+      setSubmitError(result.error);
+      return;
     }
 
     setOpen(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
@@ -154,13 +164,14 @@ export function DocumentFormDialog({
             <Label htmlFor="notes">Notiz</Label>
             <Textarea id="notes" {...register("notes")} />
           </div>
+          <FormError message={submitError} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={isSubmitting || vehicles.length === 0}>
               {document ? <Edit className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              Speichern
+              {isSubmitting ? "Speichert..." : "Speichern"}
             </Button>
           </div>
         </form>

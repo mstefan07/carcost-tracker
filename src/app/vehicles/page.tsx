@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight, Car, Edit, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { VehicleFormDialog } from "@/components/forms/vehicle-form-dialog";
 import { InspectionBadge } from "@/components/inspection-badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export default function VehiclesPage() {
   const vehicles = useCarStore((state) => state.vehicles);
   const expenses = useCarStore((state) => state.expenses);
   const deleteVehicle = useCarStore((state) => state.deleteVehicle);
+  const status = useCarStore((state) => state.status);
   const year = new Date().getFullYear();
 
   return (
@@ -49,7 +51,9 @@ export default function VehiclesPage() {
         </div>
       </section>
 
-      {vehicles.length === 0 ? (
+      {vehicles.length === 0 && status === "loading" ? (
+        <LoadingState label="Garage wird aus Supabase geladen..." className="min-h-80" />
+      ) : vehicles.length === 0 ? (
         <EmptyState
           icon={Car}
           title={garageEmptyState.title}
@@ -102,7 +106,7 @@ export default function VehiclesPage() {
                                   "Fahrzeug inklusive Ausgaben, Terminen und Dokumenten löschen?"
                                 )
                               ) {
-                                deleteVehicle(vehicle.id);
+                                void deleteVehicle(vehicle.id);
                               }
                             }}
                           >

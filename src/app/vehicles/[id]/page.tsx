@@ -19,6 +19,7 @@ import { ExpenseFormDialog } from "@/components/forms/expense-form-dialog";
 import { ReminderFormDialog } from "@/components/forms/reminder-form-dialog";
 import { VehicleFormDialog } from "@/components/forms/vehicle-form-dialog";
 import { InspectionBadge } from "@/components/inspection-badge";
+import { LoadingState } from "@/components/loading-state";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,8 +40,12 @@ import { documentTypeLabels, reminderTypeLabels } from "@/types";
 export default function VehicleDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { vehicles, expenses, reminders, documents, deleteVehicle } = useCarStore();
+  const { vehicles, expenses, reminders, documents, deleteVehicle, status } = useCarStore();
   const vehicle = vehicles.find((item) => item.id === params.id);
+
+  if (!vehicle && status === "loading") {
+    return <LoadingState label="Fahrzeug wird aus Supabase geladen..." />;
+  }
 
   if (!vehicle) {
     return (
@@ -94,7 +99,7 @@ export default function VehicleDetailPage() {
             variant="destructive"
             onClick={() => {
               if (window.confirm("Fahrzeug inklusive aller zugeordneten Daten löschen?")) {
-                deleteVehicle(vehicle.id);
+                void deleteVehicle(vehicle.id);
                 router.push("/vehicles");
               }
             }}

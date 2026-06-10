@@ -6,6 +6,7 @@ import { Download, Edit, ReceiptText, Trash2 } from "lucide-react";
 import { CategoryBadge } from "@/components/category-badge";
 import { EmptyState } from "@/components/empty-state";
 import { ExpenseFormDialog } from "@/components/forms/expense-form-dialog";
+import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
@@ -17,7 +18,7 @@ import { useCarStore } from "@/store/use-car-store";
 import { expenseCategories, expenseCategoryLabels, type ExpenseCategory } from "@/types";
 
 export default function ExpensesPage() {
-  const { vehicles, expenses, deleteExpense } = useCarStore();
+  const { vehicles, expenses, deleteExpense, status } = useCarStore();
   const [category, setCategory] = useState<ExpenseCategory | "Alle">("Alle");
   const vehicleMap = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
   const filteredExpenses = useMemo(
@@ -69,7 +70,9 @@ export default function ExpensesPage() {
         </CardContent>
       </Card>
 
-      {filteredExpenses.length === 0 ? (
+      {filteredExpenses.length === 0 && status === "loading" ? (
+        <LoadingState label="Ausgaben werden aus Supabase geladen..." />
+      ) : filteredExpenses.length === 0 ? (
         <EmptyState
           icon={ReceiptText}
           title="Keine Ausgaben"
@@ -108,7 +111,7 @@ export default function ExpensesPage() {
                       size="icon"
                       variant="ghost"
                       aria-label="Ausgabe löschen"
-                      onClick={() => deleteExpense(expense.id)}
+                      onClick={() => void deleteExpense(expense.id)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

@@ -44,6 +44,7 @@ export function ReminderFormDialog({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
   const vehicles = useCarStore((state) => state.vehicles);
   const addReminder = useCarStore((state) => state.addReminder);
   const updateReminder = useCarStore((state) => state.updateReminder);
@@ -67,18 +68,27 @@ export function ReminderFormDialog({
     }
   }, [effectiveVehicleId, open, reminder, reset]);
 
-  function onSubmit(values: ReminderFormValues) {
-    if (reminder) {
-      updateReminder(reminder.id, values);
-    } else {
-      addReminder(values);
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    setSubmitError(undefined);
+  }
+
+  async function onSubmit(values: ReminderFormValues) {
+    setSubmitError(undefined);
+    const result = reminder
+      ? await updateReminder(reminder.id, values)
+      : await addReminder(values);
+
+    if (result.error) {
+      setSubmitError(result.error);
+      return;
     }
 
     setOpen(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
@@ -143,13 +153,14 @@ export function ReminderFormDialog({
             <Label htmlFor="notes">Notiz</Label>
             <Textarea id="notes" {...register("notes")} />
           </div>
+          <FormError message={submitError} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={isSubmitting || vehicles.length === 0}>
               {reminder ? <Edit className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              Speichern
+              {isSubmitting ? "Speichert..." : "Speichern"}
             </Button>
           </div>
         </form>

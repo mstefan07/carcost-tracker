@@ -45,6 +45,7 @@ export function ExpenseFormDialog({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
   const vehicles = useCarStore((state) => state.vehicles);
   const addExpense = useCarStore((state) => state.addExpense);
   const updateExpense = useCarStore((state) => state.updateExpense);
@@ -68,18 +69,27 @@ export function ExpenseFormDialog({
     }
   }, [effectiveVehicleId, expense, open, reset]);
 
-  function onSubmit(values: ExpenseFormValues) {
-    if (expense) {
-      updateExpense(expense.id, values);
-    } else {
-      addExpense(values);
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    setSubmitError(undefined);
+  }
+
+  async function onSubmit(values: ExpenseFormValues) {
+    setSubmitError(undefined);
+    const result = expense
+      ? await updateExpense(expense.id, values)
+      : await addExpense(values);
+
+    if (result.error) {
+      setSubmitError(result.error);
+      return;
     }
 
     setOpen(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
@@ -157,13 +167,14 @@ export function ExpenseFormDialog({
             <Label htmlFor="notes">Notiz</Label>
             <Textarea id="notes" {...register("notes")} />
           </div>
+          <FormError message={submitError} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Abbrechen
             </Button>
             <Button type="submit" disabled={isSubmitting || vehicles.length === 0}>
               {expense ? <Edit className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              Speichern
+              {isSubmitting ? "Speichert..." : "Speichern"}
             </Button>
           </div>
         </form>

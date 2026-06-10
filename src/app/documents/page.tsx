@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Edit, FileText, Trash2, Upload } from "lucide-react";
 import { DocumentFormDialog } from "@/components/forms/document-form-dialog";
 import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { formatDate, formatNumber, getVehicleLabel } from "@/lib/utils";
 import { useCarStore } from "@/store/use-car-store";
 
 export default function DocumentsPage() {
-  const { vehicles, documents, deleteDocument } = useCarStore();
+  const { vehicles, documents, deleteDocument, status } = useCarStore();
   const vehicleMap = useMemo(() => new Map(vehicles.map((vehicle) => [vehicle.id, vehicle])), [
     vehicles
   ]);
@@ -37,7 +38,9 @@ export default function DocumentsPage() {
         <DocumentFormDialog />
       </div>
 
-      {sortedDocuments.length === 0 ? (
+      {sortedDocuments.length === 0 && status === "loading" ? (
+        <LoadingState label="Dokumente werden aus Supabase geladen..." />
+      ) : sortedDocuments.length === 0 ? (
         <EmptyState
           icon={FileText}
           title="Keine Dokumente"
@@ -70,7 +73,7 @@ export default function DocumentsPage() {
                       size="icon"
                       variant="ghost"
                       aria-label="Dokument löschen"
-                      onClick={() => deleteDocument(document.id)}
+                      onClick={() => void deleteDocument(document.id)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

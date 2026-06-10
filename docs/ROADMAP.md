@@ -2,19 +2,20 @@
 
 ## Aktueller Stand
 
-- Geschützte App mit Supabase Auth Vorbereitung
+- Geschützte App mit Supabase Auth (E-Mail/Passwort mit Verifizierung)
 - Leere Garage ohne Demo-Daten
-- Lokale Fahrzeug-, Ausgaben-, Reminder- und Dokumentverwaltung als Zwischenstand
+- Supabase-Datensync pro Nutzer für Fahrzeuge, Ausgaben, Reminder und Dokument-Metadaten
+  (RLS, write-through, automatische Migration lokaler Daten beim ersten Login)
+- LocalStorage als Cache/Fallback
 - Dashboard und Analyseansichten
 - CSV-Export für Ausgaben
 - JSON-Backup und Import
 - TÜV/HU-Automatik für Deutschland
 - Higgsfield-Prompt-Workflow für Fahrzeugbilder
-- Tests für Berechnung, Export, Env Handling, Empty State und Bildservice
+- Tests für Berechnung, Export, Env Handling, Empty State, Bildservice, Mapper und Migration
 
 ## Nächste Schritte
 
-- Supabase CRUD mit RLS produktiv anschließen
 - Higgsfield API/Tool direkt anbinden
 - IndexedDB statt LocalStorage für größere Dokument-Metadaten und robustere Offline-Nutzung
 - Echter Datei-Upload mit Backend-Speicher

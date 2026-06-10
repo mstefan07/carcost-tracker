@@ -19,6 +19,7 @@ import { useMemo, useState } from "react";
 import { AuthScreen, SupabaseSetupScreen } from "@/components/auth/auth-screen";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ExpenseFormDialog } from "@/components/forms/expense-form-dialog";
+import { SyncStatusBanner } from "@/components/sync-status-banner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -158,6 +159,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ThemeToggle />
         </header>
         <main className="mx-auto w-full max-w-7xl px-4 py-5 pb-28 sm:px-6 lg:px-8 lg:pb-8">
+          <SyncStatusBanner />
           {children}
         </main>
       </div>

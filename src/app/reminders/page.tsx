@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { CalendarClock, CheckCircle2, Edit, RotateCcw, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
 import { ReminderFormDialog } from "@/components/forms/reminder-form-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,8 @@ export default function RemindersPage() {
     reminders,
     deleteReminder,
     markReminderDone,
-    reopenReminder
+    reopenReminder,
+    status
   } = useCarStore();
   const [filter, setFilter] = useState<Filter>("all");
   const vehicleMap = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
@@ -57,7 +59,9 @@ export default function RemindersPage() {
         </CardContent>
       </Card>
 
-      {filteredReminders.length === 0 ? (
+      {filteredReminders.length === 0 && status === "loading" ? (
+        <LoadingState label="Termine werden aus Supabase geladen..." />
+      ) : filteredReminders.length === 0 ? (
         <EmptyState
           icon={CalendarClock}
           title="Keine Termine"
@@ -91,7 +95,7 @@ export default function RemindersPage() {
                         size="icon"
                         variant="ghost"
                         aria-label="Termin wieder öffnen"
-                        onClick={() => reopenReminder(reminder.id)}
+                        onClick={() => void reopenReminder(reminder.id)}
                       >
                         <RotateCcw className="h-4 w-4" />
                       </Button>
@@ -100,7 +104,7 @@ export default function RemindersPage() {
                         size="icon"
                         variant="ghost"
                         aria-label="Termin erledigen"
-                        onClick={() => markReminderDone(reminder.id)}
+                        onClick={() => void markReminderDone(reminder.id)}
                       >
                         <CheckCircle2 className="h-4 w-4" />
                       </Button>
@@ -117,7 +121,7 @@ export default function RemindersPage() {
                       size="icon"
                       variant="ghost"
                       aria-label="Termin löschen"
-                      onClick={() => deleteReminder(reminder.id)}
+                      onClick={() => void deleteReminder(reminder.id)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

@@ -2,6 +2,12 @@
 
 Alle produktiven Daten müssen user-bezogen sein. Row Level Security ist Pflicht.
 
+Dieses Schema wird von der App aktiv genutzt: Die Data-Access-Schicht in
+`src/lib/data/garage-repository.ts` liest und schreibt diese Tabellen über den
+Browser-Client mit dem Anon-Key. RLS stellt serverseitig sicher, dass jeder User
+nur die eigenen Zeilen sieht. Die Tabellen und Policies müssen vor dem ersten
+Login im Supabase-Projekt angelegt werden (SQL-Editor, beide Blöcke unten).
+
 ## SQL
 
 ```sql
@@ -108,4 +114,15 @@ create policy "reminders own rows" on public.reminders
 create policy "documents own rows" on public.documents
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
+
+## Sync-Verhalten der App
+
+- Nach dem Login lädt die App alle vier Tabellen für den angemeldeten User.
+- Schreiboperationen laufen write-through: erst Supabase, dann lokaler State.
+- LocalStorage dient als Cache; bei leerem Supabase-Konto und vorhandenen
+  lokalen Daten werden diese beim ersten Login automatisch migriert.
+  Alte Prefix-IDs (z. B. `vehicle_<uuid>`) werden dabei durch echte UUIDs ersetzt
+  (`src/lib/data/garage-migration.ts`).
+- Backup-Import ersetzt den kompletten Datenbestand des Users (delete + insert).
+- Es wird kein Service-Role-Key im Frontend verwendet.
 
